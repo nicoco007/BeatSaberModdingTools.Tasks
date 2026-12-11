@@ -3,6 +3,8 @@
         <!-- Normalize BeatSaberDir -->
         <BeatSaberDir Condition="'$(BeatSaberDir)' != '' AND !($(BeatSaberDir.EndsWith('/')) OR $(BeatSaberDir.EndsWith('\')))">$(BeatSaberDir)\</BeatSaberDir>
 
+        <BeatSaberReferenceDirs Condition="'$(BeatSaberDir)' != ''">$(BeatSaberDir)Beat Saber_Data\Managed\;$(BeatSaberDir)Plugins\;$(BeatSaberDir)Libs\</BeatSaberReferenceDirs>
+
         <ManifestPath Condition="'$(BeatSaberOutputType)' == 'Plugin'">$(IntermediateOutputPath)manifest.json</ManifestPath>
         <ManifestPath Condition="'$(BeatSaberOutputType)' == 'Library'">$(TargetDir)$(TargetName).manifest</ManifestPath>
 
@@ -30,7 +32,7 @@
     <!-- Default targets set TargetFrameworkDirectory to .NET Framework reference assemblies no matter what so we have to manually force it -->
     <Target Name="OverrideTargetFrameworkDirectory" AfterTargets="GetReferenceAssemblyPaths">
         <PropertyGroup>
-            <TargetFrameworkDirectory>$(BeatSaberDir)Beat Saber_Data\Managed\;$(BeatSaberDir)Plugins\;$(BeatSaberDir)Libs\</TargetFrameworkDirectory>
+            <TargetFrameworkDirectory>$(BeatSaberReferenceDirs)</TargetFrameworkDirectory>
         </PropertyGroup>
     </Target>
 
