@@ -243,13 +243,13 @@ namespace BSMTTasks_UnitTests
         public void ObsoleteProperties()
         {
             GetManifestInfo getManifestInfo = new GetManifestInfo();
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.AssemblyVersion);
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.KnownAssemblyVersion);
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.KnownAssemblyVersion = "");
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.AssemblyInfoPath);
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.AssemblyInfoPath = "");
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.ErrorOnMismatch);
-            Assert.ThrowsException<NotSupportedException>(() => getManifestInfo.ErrorOnMismatch = true);
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.AssemblyVersion);
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.KnownAssemblyVersion);
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.KnownAssemblyVersion = "");
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.AssemblyInfoPath);
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.AssemblyInfoPath = "");
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.ErrorOnMismatch);
+            Assert.Throws<NotSupportedException>(() => getManifestInfo.ErrorOnMismatch = true);
         }
     }
 }

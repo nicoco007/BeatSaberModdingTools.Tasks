@@ -82,8 +82,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Build.Framework" Version="17.11.31" />
-        <PackageReference Include="Microsoft.Build.Tasks.Core" Version="17.11.31" />
+        <PackageReference Include="Microsoft.Build.Framework" Version="18.13.1" />
+        <PackageReference Include="Microsoft.Build.Tasks.Core" Version="18.13.1" />
     </ItemGroup>
 
     <Target Name="GithubActionsInfo" AfterTargets="Pack">
