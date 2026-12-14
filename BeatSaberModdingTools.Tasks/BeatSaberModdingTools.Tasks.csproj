@@ -3,10 +3,10 @@
         <PackageId>nicoco007.BeatSaberModdingTools.Tasks</PackageId>
         <Title>BeatSaberModdingTools.Tasks</Title>
         <Version>0.2.0</Version>
-        <Authors>Zingabopp</Authors>
-        <Company>Zingabopp</Company>
+        <Authors>Zingabopp, nicoco007</Authors>
+        <Company>Zingabopp, nicoco007</Company>
         <Description>A set of MSBuild Tasks created for Beat Saber Modding Tools.</Description>
-        <Copyright>Copyright © Zingabopp 2020</Copyright>
+        <Copyright>Copyright © Zingabopp, nicoco007 2020-2026</Copyright>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <RepositoryType>git</RepositoryType>
         <PackageProjectUrl>https://github.com/nicoco007/BeatSaberModdingTools.Tasks</PackageProjectUrl>
