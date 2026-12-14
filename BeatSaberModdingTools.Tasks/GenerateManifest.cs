@@ -39,7 +39,6 @@ namespace BeatSaberModdingTools.Tasks
         /// <summary>
         /// The Beat Saber game version the mod was built for.
         /// </summary>
-        [Output]
         public string GameVersion { get; set; }
         /// <summary>
         /// The mod's description.
@@ -100,18 +99,6 @@ namespace BeatSaberModdingTools.Tasks
         public string TargetPath { get; set; }
         #endregion
 
-        #region Outputs
-        /// <summary>
-        /// Plugin version without any prerelease labels.
-        /// </summary>
-        [Output]
-        public string BasePluginVersion { get; set; } = "";
-        /// <summary>
-        /// Plugin version written to the manifest.
-        /// </summary>
-        [Output]
-        public string PluginVersion { get; set; } = "";
-        #endregion
         /// <summary>
         /// Executes the task.
         /// </summary>
@@ -127,25 +114,7 @@ namespace BeatSaberModdingTools.Tasks
                 var manifest = MakeManifest();
                 manifest.Validate();
                 WriteManifest(manifest, TargetPath);
-                BasePluginVersion = Util.StripVersionLabel(manifest.Version);
-                PluginVersion = manifest.Version;
-                GameVersion = manifest.GameVersion;
                 return true;
-            }
-            catch (ManifestValidationException ex)
-            {
-                // Generated manifest not valid.
-                Logger.LogErrorFromException(ex);
-            }
-            catch (ArgumentException ex)
-            {
-                // Base manifest specified but doesn't exist.
-                Logger.LogErrorFromException(ex);
-            }
-            catch (IOException ex)
-            {
-                // Base JSON read failed or write failed.
-                Logger.LogErrorFromException(ex);
             }
             catch (Exception ex)
             {

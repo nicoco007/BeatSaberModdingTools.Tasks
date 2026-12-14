@@ -30,14 +30,6 @@ Generates a BSIPA manifest file.
 | `PluginHint` | `string` | No | Plugin type hint for the loader. |
 | `TargetPath` | `string` | No | Output manifest path. Defaults to `manifest.json`. |
 
-### Outputs
-
-| Name | Type | Description |
-|---|---|---|
-| `BasePluginVersion` | `string` | Plugin version without prerelease labels. |
-| `PluginVersion` | `string` | Plugin version written to the manifest. |
-| `GameVersion` | `string` | Beat Saber game version written to the manifest. |
-
 ### Mod Identifier Items
 
 Define mod identifiers as MSBuild items with `Include` and `Version` attributes:

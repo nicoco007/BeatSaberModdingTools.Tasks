@@ -7,7 +7,6 @@ using BeatSaberModdingTools.Tasks;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
 using BeatSaberModdingTools.Tasks.Utilities.Mock;
-using Microsoft.Build.Framework;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace BSMTTasks_UnitTests
@@ -58,8 +57,6 @@ namespace BSMTTasks_UnitTests
             Assert.AreEqual("value", manifest.Misc["custom"].GetValue<string>());
             Assert.AreEqual("Namespace.Plugin", manifest.PluginHint);
             Assert.IsTrue(manifest.GeneratedBy.StartsWith("BSMT.Tasks/", StringComparison.Ordinal));
-            Assert.AreEqual("1.2.3", task.BasePluginVersion);
-            Assert.AreEqual("1.2.3-beta.1+build.5", task.PluginVersion);
             Assert.AreEqual("1.14.0", task.GameVersion);
             Assert.IsTrue(File.Exists(targetPath));
         }
@@ -97,7 +94,7 @@ namespace BSMTTasks_UnitTests
             StringAssert.Contains(exception.Message, "MissingVersion");
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("Features", "[]", "Features")]
         [DataRow("Misc", "true", "Misc")]
         [DataRow("Features", "{", "")]
@@ -120,7 +117,7 @@ namespace BSMTTasks_UnitTests
             Assert.IsFalse(File.Exists(targetPath));
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("Id")]
         [DataRow("Version")]
         public void SchemaInvalidInputsFail(string property)
@@ -141,7 +138,7 @@ namespace BSMTTasks_UnitTests
             Assert.IsFalse(File.Exists(targetPath));
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("Files")]
         [DataRow("LoadBefore")]
         [DataRow("LoadAfter")]
@@ -165,7 +162,7 @@ namespace BSMTTasks_UnitTests
             Assert.IsFalse(File.Exists(targetPath));
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("DependsOn")]
         [DataRow("ConflictsWith")]
         public void ModVersionItemsRequireVersions(string property)
