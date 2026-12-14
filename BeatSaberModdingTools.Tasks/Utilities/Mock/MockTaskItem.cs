@@ -10,24 +10,6 @@ namespace BeatSaberModdingTools.Tasks.Utilities.Mock
     /// </summary>
     public class MockTaskItem : ITaskItem
     {
-        /// <summary>
-        /// Create a new array of <see cref="MockTaskItem"/> from an array of dictionary strings.
-        /// </summary>
-        /// <param name="propName"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
-        public static MockTaskItem[] FromDictString(string propName, params string[] args)
-        {
-            List<MockTaskItem> items = new List<MockTaskItem>();
-            var dict = ParseUtil.ParseDictString(args, propName);
-            if (dict == null)
-                return null;
-            foreach (var pair in dict)
-            {
-                items.Add(new MockTaskItem(pair.Key, pair.Value));
-            }
-            return items.ToArray();
-        }
         /// <inheritdoc/>
         public string ItemSpec { get => ToString(); set => Data["Include"] = value; }
         private Dictionary<string, string> Data;

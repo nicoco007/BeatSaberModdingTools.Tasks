@@ -11,7 +11,7 @@
         <RepositoryType>git</RepositoryType>
         <PackageProjectUrl>https://github.com/nicoco007/BeatSaberModdingTools.Tasks</PackageProjectUrl>
         <RepositoryUrl>https://github.com/nicoco007/BeatSaberModdingTools.Tasks.git</RepositoryUrl>
-        <LangVersion>9</LangVersion>
+        <LangVersion>12</LangVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">

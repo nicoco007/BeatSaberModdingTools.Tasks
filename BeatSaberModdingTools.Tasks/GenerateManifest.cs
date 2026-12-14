@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -213,11 +214,11 @@ namespace BeatSaberModdingTools.Tasks
 
         private void SetOptionalProperties(BsipaManifest manifest)
         {
-            manifest.Files = ParseUtil.ParseStringArray(Files);
-            manifest.DependsOn = ParseUtil.ParseModIds(DependsOn, manifest.DependsOn, "DependsOn");
-            manifest.ConflictsWith = ParseUtil.ParseModIds(ConflictsWith, manifest.ConflictsWith, "ConflictsWith");
-            manifest.LoadBefore = ParseUtil.ParseStringArray(LoadBefore);
-            manifest.LoadAfter = ParseUtil.ParseStringArray(LoadAfter);
+            manifest.Files = Files?.Where(f => !string.IsNullOrWhiteSpace(f)).ToArray();
+            manifest.DependsOn = ParseUtil.ParseModVersionRangeCollection(DependsOn, "DependsOn");
+            manifest.ConflictsWith = ParseUtil.ParseModVersionRangeCollection(ConflictsWith, "ConflictsWith");
+            manifest.LoadBefore = LoadBefore?.Where(f => !string.IsNullOrWhiteSpace(f)).ToArray();
+            manifest.LoadAfter = LoadAfter?.Where(f => !string.IsNullOrWhiteSpace(f)).ToArray();
             if (!string.IsNullOrWhiteSpace(Icon))
                 manifest.Icon = Icon;
             manifest.ProjectHome = ProjectHome;
