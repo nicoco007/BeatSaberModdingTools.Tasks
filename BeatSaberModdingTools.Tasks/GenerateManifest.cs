@@ -1,17 +1,20 @@
 ﻿using System;
 using System.IO;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
 using BeatSaberModdingTools.Tasks.Utilities.Mock;
 using Microsoft.Build.Framework;
+using Microsoft.Build.Utilities;
 
 namespace BeatSaberModdingTools.Tasks
 {
     /// <summary>
     /// Generates a BSIPA manifest file.
     /// </summary>
-    public class GenerateManifest : Microsoft.Build.Utilities.Task
+    public class GenerateManifest : Task
     {
         /// <summary>
         /// <see cref="ITaskLogger"/> instance used.
@@ -221,12 +224,18 @@ namespace BeatSaberModdingTools.Tasks
             manifest.ProjectSource = ProjectSource;
             manifest.Donate = Donate;
             if (!string.IsNullOrWhiteSpace(Features))
-                manifest.Features = SimpleJSON.JSON.Parse(Features) as SimpleJSON.JSONObject;
+                manifest.Features = ParseJsonObject(Features, nameof(Features));
             if (!string.IsNullOrWhiteSpace(Misc))
-                manifest.Misc = SimpleJSON.JSON.Parse(Misc) as SimpleJSON.JSONObject;
+                manifest.Misc = ParseJsonObject(Misc, nameof(Misc));
             if (!string.IsNullOrWhiteSpace(PluginHint))
                 manifest.PluginHint = PluginHint;
             manifest.GeneratedBy = $"BSMT.Tasks/{Assembly.GetExecutingAssembly().GetName().Version.ToString()}";
+        }
+
+        private static JsonObject ParseJsonObject(string json, string propertyName)
+        {
+            return JsonNode.Parse(json) as JsonObject
+                ?? throw new JsonException($"The '{propertyName}' input must be a JSON object.");
         }
     }
 }

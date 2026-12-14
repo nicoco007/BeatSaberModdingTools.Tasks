@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Nodes;
 using Microsoft.Build.Framework;
-using SimpleJSON;
 
 namespace BeatSaberModdingTools.Tasks.Utilities
 {
@@ -16,14 +16,13 @@ namespace BeatSaberModdingTools.Tasks.Utilities
         private static readonly char[] VersionSeparators = new char[] { '|' };
 
         /// <summary>
-        /// Gets a string array from a <see cref="JSONArray"/>.
+        /// Gets a string array from a <see cref="JsonArray"/>.
         /// </summary>
         /// <param name="node"></param>
         /// <returns></returns>
-        public static string[] GetStringArray(JSONArray node)
+        public static string[] GetStringArray(JsonArray node)
         {
-            string[] values = node.Linq.Select(p => p.Value.Value).ToArray();
-            return values;
+            return node.Select(p => p?.GetValue<string>()).ToArray();
         }
 
         /// <summary>
@@ -31,7 +30,7 @@ namespace BeatSaberModdingTools.Tasks.Utilities
         /// </summary>
         /// <param name="node"></param>
         /// <param name="ary"></param>
-        public static void SetStringArray(JSONArray node, IEnumerable<string> ary)
+        public static void SetStringArray(JsonArray node, IEnumerable<string> ary)
         {
             if (ary == null)
                 return;
@@ -42,31 +41,30 @@ namespace BeatSaberModdingTools.Tasks.Utilities
         }
 
         /// <summary>
-        /// Gets a dictionary of properties and values from the given <see cref="JSONNode"/>.
+        /// Gets a dictionary of properties and values from the given <see cref="JsonNode"/>.
         /// </summary>
         /// <param name="node"></param>
         /// <returns></returns>
-        public static Dictionary<string, string> GetDictionary(JSONNode node)
+        public static Dictionary<string, string> GetDictionary(JsonNode node)
         {
-
-            if (node != null && node is JSONObject obj && obj.Count > 0)
-                return obj.Linq.ToDictionary(p => p.Key, p => p.Value.Value);
+            if (node is JsonObject obj && obj.Count > 0)
+                return obj.ToDictionary(p => p.Key, p => p.Value?.GetValue<string>());
             return null;
         }
 
         /// <summary>
-        /// Creates a new <see cref="JSONObject"/> from a dictionary.
+        /// Creates a new <see cref="JsonObject"/> from a dictionary.
         /// </summary>
         /// <param name="dict"></param>
         /// <returns></returns>
-        public static JSONObject CreateObjFromDict(Dictionary<string, string> dict)
+        public static JsonObject CreateObjFromDict(Dictionary<string, string> dict)
         {
             if (dict == null)
                 return null;
-            JSONObject obj = new JSONObject();
+            JsonObject obj = new JsonObject();
             foreach (var item in dict)
             {
-                obj.Add(item.Key, item.Value);
+                obj[item.Key] = item.Value;
             }
             return obj;
         }

@@ -11,7 +11,7 @@
         <RepositoryType>git</RepositoryType>
         <PackageProjectUrl>https://github.com/nicoco007/BeatSaberModdingTools.Tasks</PackageProjectUrl>
         <RepositoryUrl>https://github.com/nicoco007/BeatSaberModdingTools.Tasks.git</RepositoryUrl>
-        <LangVersion>8</LangVersion>
+        <LangVersion>9</LangVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
@@ -37,7 +37,7 @@
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <developmentDependency>true</developmentDependency>
-        <NoWarn>NU5100</NoWarn>
+        <NoWarn>NU5100;NU5128</NoWarn>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -52,6 +52,9 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Schemas\BsipaManifest.schema.json">
+            <LogicalName>BeatSaberModdingTools.Tasks.Schemas.BsipaManifest.schema.json</LogicalName>
+        </EmbeddedResource>
         <None Include="package_readme.md" Pack="true" PackagePath="\" />
         <Content Include="BeatSaberModdingTools.Tasks.props" Pack="true" PackagePath="build\$(PackageId).props" />
         <Content Include="BeatSaberModdingTools.Tasks.targets" Pack="true" PackagePath="build\$(PackageId).targets" />
@@ -79,9 +82,18 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="IsExternalInit" Version="1.0.3" />
         <PackageReference Include="Microsoft.Build.Framework" Version="18.13.1" />
         <PackageReference Include="Microsoft.Build.Tasks.Core" Version="18.13.1" />
+        <PackageReference Include="System.Text.Json" Version="11.0.1" PrivateAssets="All" />
+        <PackageReference Include="JsonSchema.Net" Version="9.7.3" PrivateAssets="All" />
     </ItemGroup>
+
+    <Target Name="IncludeDependenciesInPackage" DependsOnTargets="ResolveReferences" BeforeTargets="_GetPackageFiles">
+        <ItemGroup>
+            <None Include="@(ReferenceCopyLocalPaths)" Pack="True" PackagePath="tasks/$(TargetFramework)" Visible="False" />
+        </ItemGroup>
+    </Target>
 
     <Target Name="GithubActionsInfo" AfterTargets="Pack">
         <PropertyGroup Condition="'$(GITHUB_OUTPUT)' == ''">

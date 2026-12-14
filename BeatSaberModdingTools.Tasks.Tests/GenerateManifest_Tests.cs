@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using BeatSaberModdingTools.Tasks;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
@@ -33,7 +35,7 @@ namespace BSMTTasks_UnitTests
                 TargetPath = targetPath
             };
             Assert.IsTrue(task.Execute());
-            BsipaManifest manifest = BsipaManifest.FromJson(File.ReadAllText(targetPath));
+            BsipaManifest manifest = JsonSerializer.Deserialize<BsipaManifest>(File.ReadAllText(targetPath));
             TestManifest(task, manifest);
         }
 
@@ -54,7 +56,7 @@ namespace BSMTTasks_UnitTests
                 TargetPath = targetPath
             };
             Assert.IsTrue(task.Execute());
-            BsipaManifest manifest = BsipaManifest.FromJson(File.ReadAllText(targetPath));
+            BsipaManifest manifest = JsonSerializer.Deserialize<BsipaManifest>(File.ReadAllText(targetPath));
             TestManifest(task, manifest);
         }
 
@@ -83,7 +85,7 @@ namespace BSMTTasks_UnitTests
                 TargetPath = targetPath
             };
             Assert.IsTrue(task.Execute());
-            BsipaManifest manifest = BsipaManifest.FromJson(File.ReadAllText(targetPath));
+            BsipaManifest manifest = JsonSerializer.Deserialize<BsipaManifest>(File.ReadAllText(targetPath));
             TestManifest(task, manifest);
             Assert.AreEqual(task.Donate, manifest.Donate);
             Assert.AreEqual(task.ProjectHome, manifest.ProjectHome);
@@ -92,10 +94,10 @@ namespace BSMTTasks_UnitTests
         }
 
         [TestMethod]
-        public void SimpleJSONTest()
+        public void JsonSerializationTest()
         {
             Directory.CreateDirectory(OutputPath);
-            string targetPath = Path.Combine(OutputPath, nameof(SimpleJSONTest) + ".json");
+            string targetPath = Path.Combine(OutputPath, nameof(JsonSerializationTest) + ".json");
             BsipaManifest manifest = new BsipaManifest()
             {
                 Id = "TestPlugin",
@@ -110,6 +112,91 @@ namespace BSMTTasks_UnitTests
             File.WriteAllText(targetPath, manifest.ToJson());
         }
 
+        [TestMethod]
+        public void Serialization_RoundTripsManifestProperties()
+        {
+            var manifest = new BsipaManifest
+            {
+                Id = "TestPlugin",
+                Name = "Test Plugin",
+                Author = "Zingabopp",
+                Version = "1.0.0",
+                Description = "Manifest description",
+                ProjectHome = "https://example.com",
+                PluginHint = "Namespace.Plugin.Type",
+                Features = JsonNode.Parse("{\"enabled\":true}") as JsonObject
+            };
+
+            BsipaManifest result = JsonSerializer.Deserialize<BsipaManifest>(manifest.ToJson());
+
+            Assert.AreEqual(manifest.Id, result.Id);
+            Assert.AreEqual(manifest.ProjectHome, result.ProjectHome);
+            Assert.AreEqual(manifest.PluginHint, result.PluginHint);
+            Assert.IsNotNull(result.Features);
+            Assert.IsNull(result.GameVersion);
+            StringAssert.Contains(manifest.ToJson(), "\"project-home\"");
+            StringAssert.Contains(manifest.ToJson(), "\"plugin-hint\"");
+        }
+
+        [TestMethod]
+        public void FeaturesMustBeJsonObject()
+        {
+            var logger = new MockTaskLogger(nameof(GenerateManifest));
+            var task = new GenerateManifest
+            {
+                Id = "TestPlugin",
+                Name = "Test Plugin",
+                Author = "Zingabopp",
+                Version = "1.0.0",
+                GameVersion = "1.14.0",
+                Description = "Description",
+                Features = "[]",
+                Logger = logger
+            };
+
+            Assert.IsFalse(task.Execute());
+            Assert.IsInstanceOfType<JsonException>(logger.LogEntries[0].Exception);
+            StringAssert.Contains(logger.LogEntries[0].Exception.Message, "Features");
+        }
+
+        [TestMethod]
+        public void MiscMustBeJsonObject()
+        {
+            var logger = new MockTaskLogger(nameof(GenerateManifest));
+            var task = new GenerateManifest
+            {
+                Id = "TestPlugin",
+                Name = "Test Plugin",
+                Author = "Zingabopp",
+                Version = "1.0.0",
+                GameVersion = "1.14.0",
+                Description = "Description",
+                Misc = "true",
+                Logger = logger
+            };
+
+            Assert.IsFalse(task.Execute());
+            Assert.IsInstanceOfType<JsonException>(logger.LogEntries[0].Exception);
+            StringAssert.Contains(logger.LogEntries[0].Exception.Message, "Misc");
+        }
+
+        [TestMethod]
+        public void InvalidSchemaValue_ThrowsException()
+        {
+            var manifest = new BsipaManifest
+            {
+                Id = "TestPlugin",
+                Name = "Test Plugin",
+                Author = "Zingabopp",
+                Version = "not-a-semver",
+                GameVersion = "1.14.0",
+                Description = "Description"
+            };
+
+            ManifestValidationException exception = Assert.ThrowsExactly<ManifestValidationException>(() => manifest.Validate());
+
+            StringAssert.Contains(exception.Message, "version");
+        }
 
         [TestMethod]
         public void InvalidProperties_ThrowsException()
@@ -124,16 +211,39 @@ namespace BSMTTasks_UnitTests
             };
             Assert.IsFalse(task.Execute());
             var logEntry = logger.LogEntries.First();
-            Console.Write(logEntry.Message);
             var exception = logEntry.Exception as ManifestValidationException;
             Assert.IsNotNull(exception);
-            var props = exception.InvalidProperties;
-            Assert.IsTrue(props.Any(p => p == nameof(GenerateManifest.Id)));
-            Assert.IsTrue(props.Any(p => p == nameof(GenerateManifest.Name)));
-            Assert.IsTrue(props.Any(p => p == nameof(GenerateManifest.Author)));
-            Assert.IsTrue(props.Any(p => p == nameof(GenerateManifest.Version)));
-            //Assert.IsTrue(props.Any(p => p == nameof(GenerateManifest.GameVersion)));
-            Assert.IsTrue(props.Any(p => p == nameof(GenerateManifest.Description)));
+            StringAssert.Contains(exception.Message, "BSIPA metadata schema");
+            StringAssert.Contains(exception.Message, "gameVersion");
+        }
+
+        [TestMethod]
+        public void InvalidConflictVersionRangeReportsSpecificSchemaError()
+        {
+            Directory.CreateDirectory(OutputPath);
+            string targetPath = Path.Combine(OutputPath, nameof(InvalidConflictVersionRangeReportsSpecificSchemaError) + ".json");
+            var logger = new MockTaskLogger(nameof(GenerateManifest));
+            var task = new GenerateManifest
+            {
+                Id = "TestPlugin",
+                Name = "Test Plugin",
+                Author = "Zingabopp",
+                Version = "1.0.0",
+                GameVersion = "1.14.0",
+                Description = "Description",
+                ConflictsWith = [new MockTaskItem("Heck", "< 1.8.4 abcdefg")],
+                TargetPath = targetPath,
+                Logger = logger
+            };
+
+            Assert.IsFalse(task.Execute());
+            var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
+            Assert.IsNotNull(exception);
+            Assert.AreEqual(
+                "Manifest does not conform to the BSIPA metadata schema:" + Environment.NewLine +
+                "/conflictsWith/Heck: The string value is not a match for the indicated regular expression",
+                exception.Message);
+            Assert.IsFalse(File.Exists(targetPath));
         }
 
         public void TestManifest(GenerateManifest task, BsipaManifest manifest, int baseDepends = 0, int baseConflicts = 0)
