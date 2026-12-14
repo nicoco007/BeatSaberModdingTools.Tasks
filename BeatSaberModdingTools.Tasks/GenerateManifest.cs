@@ -3,7 +3,6 @@ using System.IO;
 using System.Reflection;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
-using BeatSaberModdingTools.Tasks.Utilities.Mock;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 
@@ -14,11 +13,6 @@ namespace BeatSaberModdingTools.Tasks
     /// </summary>
     public class GenerateManifest : Task
     {
-        /// <summary>
-        /// <see cref="ITaskLogger"/> instance used.
-        /// </summary>
-        public ITaskLogger Logger;
-
         #region Inputs
         /// <summary>
         /// The mod's ID.
@@ -105,10 +99,6 @@ namespace BeatSaberModdingTools.Tasks
         /// <returns></returns>
         public override bool Execute()
         {
-            if (this.BuildEngine != null)
-                Logger = new LogWrapper(Log, GetType().Name);
-            else
-                Logger ??= new MockTaskLogger(GetType().Name);
             try
             {
                 var manifest = MakeManifest();
@@ -118,7 +108,7 @@ namespace BeatSaberModdingTools.Tasks
             }
             catch (Exception ex)
             {
-                Logger.LogErrorFromException(ex);
+                Log.LogErrorFromException(ex);
             }
             return false;
         }
@@ -130,7 +120,7 @@ namespace BeatSaberModdingTools.Tasks
                 FileInfo fileInfo = new FileInfo(path);
                 path = fileInfo.FullName;
                 if (!fileInfo.Directory.Exists)
-                    Logger.LogMessage(MessageImportance.High, $"Creating manifest target directory '${fileInfo.Directory.FullName}'...");
+                    Log.LogMessage(MessageImportance.High, $"Creating manifest target directory '${fileInfo.Directory.FullName}'...");
                 fileInfo.Directory.Create();
                 File.WriteAllText(path, manifest.ToJson());
             }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,6 +8,7 @@ using BeatSaberModdingTools.Tasks;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
 using BeatSaberModdingTools.Tasks.Utilities.Mock;
+using Microsoft.Build.Framework;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace BSMTTasks_UnitTests
@@ -101,19 +103,17 @@ namespace BSMTTasks_UnitTests
         public void JsonObjectInputsRejectInvalidJson(string property, string value, string expectedMessage)
         {
             string targetPath = Path.Combine(OutputPath, nameof(JsonObjectInputsRejectInvalidJson) + ".json");
-            var logger = new MockTaskLogger(nameof(GenerateManifest));
-            var task = CreateValidTask(targetPath);
-            task.Logger = logger;
+            var buildEngine = new TestBuildEngine();
+            var task = CreateValidTask(targetPath, buildEngine);
             if (property == "Features")
                 task.Features = value;
             else
                 task.Misc = value;
 
             Assert.IsFalse(task.Execute());
-            var exception = logger.LogEntries.Single().Exception as JsonException;
-            Assert.IsNotNull(exception);
+            string errorMessage = buildEngine.Errors.Single().Message;
             if (!string.IsNullOrEmpty(expectedMessage))
-                StringAssert.Contains(exception.Message, expectedMessage);
+                StringAssert.Contains(errorMessage, expectedMessage);
             Assert.IsFalse(File.Exists(targetPath));
         }
 
@@ -123,18 +123,15 @@ namespace BSMTTasks_UnitTests
         public void SchemaInvalidInputsFail(string property)
         {
             string targetPath = Path.Combine(OutputPath, nameof(SchemaInvalidInputsFail) + ".json");
-            var logger = new MockTaskLogger(nameof(GenerateManifest));
-            var task = CreateValidTask(targetPath);
-            task.Logger = logger;
+            var buildEngine = new TestBuildEngine();
+            var task = CreateValidTask(targetPath, buildEngine);
             if (property == "Id")
                 task.Id = null;
             else
                 task.Version = "not-a-semver";
 
             Assert.IsFalse(task.Execute());
-            var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
-            Assert.IsNotNull(exception);
-            StringAssert.Contains(exception.Message, "BSIPA metadata schema");
+            StringAssert.Contains(buildEngine.Errors.Single().Message, "BSIPA metadata schema");
             Assert.IsFalse(File.Exists(targetPath));
         }
 
@@ -145,9 +142,8 @@ namespace BSMTTasks_UnitTests
         public void StringCollectionsRejectNullOrEmptyEntries(string property)
         {
             string targetPath = Path.Combine(OutputPath, nameof(StringCollectionsRejectNullOrEmptyEntries) + ".json");
-            var logger = new MockTaskLogger(nameof(GenerateManifest));
-            var task = CreateValidTask(targetPath);
-            task.Logger = logger;
+            var buildEngine = new TestBuildEngine();
+            var task = CreateValidTask(targetPath, buildEngine);
             if (property == "Files")
                 task.Files = ["mod.dll", " "];
             else if (property == "LoadBefore")
@@ -156,9 +152,7 @@ namespace BSMTTasks_UnitTests
                 task.LoadAfter = [""];
 
             Assert.IsFalse(task.Execute());
-            var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
-            Assert.IsNotNull(exception);
-            StringAssert.Contains(exception.Message, property);
+            StringAssert.Contains(buildEngine.Errors.Single().Message, property);
             Assert.IsFalse(File.Exists(targetPath));
         }
 
@@ -168,18 +162,15 @@ namespace BSMTTasks_UnitTests
         public void ModVersionItemsRequireVersions(string property)
         {
             string targetPath = Path.Combine(OutputPath, nameof(ModVersionItemsRequireVersions) + ".json");
-            var logger = new MockTaskLogger(nameof(GenerateManifest));
-            var task = CreateValidTask(targetPath);
-            task.Logger = logger;
+            var buildEngine = new TestBuildEngine();
+            var task = CreateValidTask(targetPath, buildEngine);
             if (property == "DependsOn")
                 task.DependsOn = [new MockTaskItem("MissingVersion", null)];
             else
                 task.ConflictsWith = [new MockTaskItem("MissingVersion", null)];
 
             Assert.IsFalse(task.Execute());
-            var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
-            Assert.IsNotNull(exception);
-            StringAssert.Contains(exception.Message, property);
+            StringAssert.Contains(buildEngine.Errors.Single().Message, property);
             Assert.IsFalse(File.Exists(targetPath));
         }
 
@@ -187,18 +178,15 @@ namespace BSMTTasks_UnitTests
         public void InvalidConflictVersionRangeReportsSpecificSchemaError()
         {
             string targetPath = Path.Combine(OutputPath, nameof(InvalidConflictVersionRangeReportsSpecificSchemaError) + ".json");
-            var logger = new MockTaskLogger(nameof(GenerateManifest));
-            var task = CreateValidTask(targetPath);
-            task.Logger = logger;
+            var buildEngine = new TestBuildEngine();
+            var task = CreateValidTask(targetPath, buildEngine);
             task.ConflictsWith = [new MockTaskItem("Heck", "< 1.8.4 abcdefg")];
 
             Assert.IsFalse(task.Execute());
-            var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
-            Assert.IsNotNull(exception);
             Assert.AreEqual(
                 "Manifest does not conform to the BSIPA metadata schema:" + Environment.NewLine +
                 "/conflictsWith/Heck: The string value is not a match for the indicated regular expression",
-                exception.Message);
+                buildEngine.Errors.Single().Message);
             Assert.IsFalse(File.Exists(targetPath));
         }
 
@@ -243,14 +231,11 @@ namespace BSMTTasks_UnitTests
             File.WriteAllText(blockingFile, "not a directory");
             try
             {
-                var logger = new MockTaskLogger(nameof(GenerateManifest));
-                var task = CreateValidTask(Path.Combine(blockingFile, "manifest.json"));
-                task.Logger = logger;
+                var buildEngine = new TestBuildEngine();
+                var task = CreateValidTask(Path.Combine(blockingFile, "manifest.json"), buildEngine);
 
                 Assert.IsFalse(task.Execute());
-                var exception = logger.LogEntries.Single(entry => entry.Exception != null).Exception as IOException;
-                Assert.IsNotNull(exception);
-                StringAssert.Contains(exception.Message, "Failed to write manifest");
+                StringAssert.Contains(buildEngine.Errors.Single().Message, "Failed to write manifest");
             }
             finally
             {
@@ -258,10 +243,11 @@ namespace BSMTTasks_UnitTests
             }
         }
 
-        private static GenerateManifest CreateValidTask(string targetPath)
+        private static GenerateManifest CreateValidTask(string targetPath, TestBuildEngine buildEngine = null)
         {
             return new GenerateManifest
             {
+                BuildEngine = buildEngine ?? new TestBuildEngine(),
                 Id = "TestPlugin",
                 Name = "Test Plugin",
                 Author = "Zingabopp",
@@ -270,6 +256,24 @@ namespace BSMTTasks_UnitTests
                 Description = "Description",
                 TargetPath = targetPath
             };
+        }
+
+        private sealed class TestBuildEngine : IBuildEngine
+        {
+            public List<BuildErrorEventArgs> Errors { get; } = new List<BuildErrorEventArgs>();
+
+            public bool ContinueOnError => false;
+            public int LineNumberOfTaskNode => 0;
+            public int ColumnNumberOfTaskNode => 0;
+            public string ProjectFileOfTaskNode => string.Empty;
+
+            public void LogErrorEvent(BuildErrorEventArgs e) => Errors.Add(e);
+            public void LogWarningEvent(BuildWarningEventArgs e) { }
+            public void LogMessageEvent(BuildMessageEventArgs e) { }
+            public void LogCustomEvent(CustomBuildEventArgs e) { }
+
+            public bool BuildProjectFile(string projectFileName, string[] targetNames, IDictionary globalProperties, IDictionary targetOutputs)
+                => throw new NotSupportedException();
         }
     }
 }
