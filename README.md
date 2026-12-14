@@ -74,3 +74,31 @@ Pass string arrays as MSBuild items with an `Include` attribute:
     LoadAfter="@(LoadAfter)"
     TargetPath="manifest.json" />
 ```
+
+## Test a local package build
+
+Use a local folder as a NuGet feed and assign each test build a unique prerelease version. NuGet package versions should be treated as immutable: rebuilding a package with the same version does not reliably replace the copy already cached by a consuming project.
+
+From the `BeatSaberModdingTools.Tasks` project directory, pack to the repository's ignored `artifacts` folder:
+
+```powershell
+dotnet pack -c Release -o ..\artifacts\local-feed `
+    -p:PackageVersion=0.2.0-local.1 `
+    -p:GeneratePackageOnBuild=false
+```
+
+The `GeneratePackageOnBuild` override avoids the project's automatic package-on-build behavior during `dotnet pack`. For the next build, increment the prerelease number (for example, `0.2.0-local.2`). `PackageVersion` overrides the project version for this invocation only; it does not change the version used by regular builds or releases.
+
+Register the feed once on your machine (or add it to the consumer project's `NuGet.config`) so restore can find it later:
+
+```powershell
+dotnet nuget add source C:\path\to\BeatSaberModdingTools.Tasks\artifacts\local-feed --name bsmt-local
+```
+
+From the other local project, add the package:
+
+```powershell
+dotnet add package nicoco007.BeatSaberModdingTools.Tasks --version 0.2.0-local.1
+```
+
+When testing a newer package build, use its new version with `dotnet add package`; this updates the consumer project's `PackageReference`. Because the local feed contains each version side by side, existing restores remain reproducible and no global package cache clearing is needed.
