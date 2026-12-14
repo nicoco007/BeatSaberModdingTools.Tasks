@@ -7,7 +7,7 @@ namespace BeatSaberModdingTools.Tasks.Utilities
     /// <summary>
     /// Thrown when BsipaManifest validation fails.
     /// </summary>
-    public class ManifestValidationException : Exception
+    internal class ManifestValidationException : Exception
     {
         /// <summary>
         /// Names of properties that failed validation.

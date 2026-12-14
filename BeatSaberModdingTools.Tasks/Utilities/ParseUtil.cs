@@ -8,7 +8,7 @@ namespace BeatSaberModdingTools.Tasks.Utilities
     /// <summary>
     /// Utilities for parsing things.
     /// </summary>
-    public static class ParseUtil
+    internal static class ParseUtil
     {
         /// <summary>
         /// Parses a string collection, rejecting null or whitespace entries.

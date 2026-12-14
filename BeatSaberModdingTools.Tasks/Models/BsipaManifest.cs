@@ -13,7 +13,7 @@ namespace BeatSaberModdingTools.Tasks.Models
     /// <summary>
     /// Models a BSIPA manifest file.
     /// </summary>
-    public record BsipaManifest
+    internal record BsipaManifest
     {
         private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
         {
@@ -283,7 +283,7 @@ namespace BeatSaberModdingTools.Tasks.Models
         /// <summary>
         /// Collection of links available on a BSIPA manifest.
         /// </summary>
-        public record LinkCollection
+        internal record LinkCollection
         {
             /// <summary>
             /// Gets or sets the donation link.
