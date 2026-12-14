@@ -84,7 +84,6 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Build.Framework" Version="17.11.31" />
         <PackageReference Include="Microsoft.Build.Tasks.Core" Version="17.11.31" />
-        <PackageReference Include="System.Diagnostics.Process" Version="4.3.0" />
     </ItemGroup>
 
     <Target Name="GithubActionsInfo" AfterTargets="Pack">
