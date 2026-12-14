@@ -7,8 +7,8 @@ using System.Text.Json;
 using BeatSaberModdingTools.Tasks;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
-using BeatSaberModdingTools.Tasks.Utilities.Mock;
 using Microsoft.Build.Framework;
+using Microsoft.Build.Utilities;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace BSMTTasks_UnitTests
@@ -25,8 +25,8 @@ namespace BSMTTasks_UnitTests
             var task = CreateValidTask(targetPath);
             task.Version = "1.2.3-beta.1+build.5";
             task.Icon = "icon.png";
-            task.DependsOn = [new MockTaskItem("BSIPA", "^4.3.0")];
-            task.ConflictsWith = [new MockTaskItem("OtherMod", "=1.0.0")];
+            task.DependsOn = [new TaskItem("BSIPA", new Dictionary<string, string> { ["Version"] = "^4.3.0" })];
+            task.ConflictsWith = [new TaskItem("OtherMod", new Dictionary<string, string> { ["Version"] = "=1.0.0" })];
             task.Files = ["mod.dll", "Libs/library.dll"];
             task.LoadBefore = ["FirstMod"];
             task.LoadAfter = ["LastMod"];
@@ -67,7 +67,7 @@ namespace BSMTTasks_UnitTests
         public void ParseModVersionRangeCollectionParsesValidItems()
         {
             Dictionary<string, string> dependencies = ParseUtil.ParseModVersionRangeCollection(
-                [new MockTaskItem("BSIPA", "^4.3.0")], "DependsOn");
+                [new TaskItem("BSIPA", new Dictionary<string, string> { ["Version"] = "^4.3.0" })], "DependsOn");
 
             Assert.AreEqual(1, dependencies.Count);
             Assert.AreEqual("^4.3.0", dependencies["BSIPA"]);
@@ -90,7 +90,7 @@ namespace BSMTTasks_UnitTests
         {
             ManifestValidationException exception = Assert.ThrowsExactly<ManifestValidationException>(() =>
                 ParseUtil.ParseModVersionRangeCollection(
-                    [new MockTaskItem("MissingVersion", null)], "DependsOn"));
+                    [new TaskItem("MissingVersion")], "DependsOn"));
 
             StringAssert.Contains(exception.Message, "DependsOn");
             StringAssert.Contains(exception.Message, "MissingVersion");
@@ -165,9 +165,9 @@ namespace BSMTTasks_UnitTests
             var buildEngine = new TestBuildEngine();
             var task = CreateValidTask(targetPath, buildEngine);
             if (property == "DependsOn")
-                task.DependsOn = [new MockTaskItem("MissingVersion", null)];
+                task.DependsOn = [new TaskItem("MissingVersion")];
             else
-                task.ConflictsWith = [new MockTaskItem("MissingVersion", null)];
+                task.ConflictsWith = [new TaskItem("MissingVersion")];
 
             Assert.IsFalse(task.Execute());
             StringAssert.Contains(buildEngine.Errors.Single().Message, property);
@@ -180,7 +180,7 @@ namespace BSMTTasks_UnitTests
             string targetPath = Path.Combine(OutputPath, nameof(InvalidConflictVersionRangeReportsSpecificSchemaError) + ".json");
             var buildEngine = new TestBuildEngine();
             var task = CreateValidTask(targetPath, buildEngine);
-            task.ConflictsWith = [new MockTaskItem("Heck", "< 1.8.4 abcdefg")];
+            task.ConflictsWith = [new TaskItem("Heck", new Dictionary<string, string> { ["Version"] = "< 1.8.4 abcdefg" })];
 
             Assert.IsFalse(task.Execute());
             Assert.AreEqual(
