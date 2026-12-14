@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Build.Framework;
 
 namespace BeatSaberModdingTools.Tasks.Utilities
@@ -8,6 +10,32 @@ namespace BeatSaberModdingTools.Tasks.Utilities
     /// </summary>
     public static class ParseUtil
     {
+        /// <summary>
+        /// Parses a string collection, rejecting null or whitespace entries.
+        /// </summary>
+        public static string[] ParseStringCollection(string[] values, string propertyName)
+        {
+            if (values == null || values.Length == 0)
+                return null;
+
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(values[i]))
+                    throw new ManifestValidationException($"{propertyName} entry at index {i} must not be null or empty.");
+            }
+
+            return values;
+        }
+
+        /// <summary>
+        /// Parses a JSON object string.
+        /// </summary>
+        public static JsonObject ParseJsonObject(string json, string propertyName)
+        {
+            return JsonNode.Parse(json) as JsonObject
+                ?? throw new JsonException($"The '{propertyName}' input must be a JSON object.");
+        }
+
         /// <summary>
         /// Parses a collection of <see cref="ITaskItem"/> into a dictionary of (Include, Version).
         /// </summary>
@@ -25,7 +53,7 @@ namespace BeatSaberModdingTools.Tasks.Utilities
             {
                 if (item == null)
                 {
-                    continue;
+                    throw new ManifestValidationException($"{propName} contains a null entry.");
                 }
 
                 if (!TryParseModId(item, out KeyValuePair<string, string> data))

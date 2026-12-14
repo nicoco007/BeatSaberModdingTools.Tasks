@@ -1,9 +1,6 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using BeatSaberModdingTools.Tasks.Models;
 using BeatSaberModdingTools.Tasks.Utilities;
 using BeatSaberModdingTools.Tasks.Utilities.Mock;
@@ -214,29 +211,24 @@ namespace BeatSaberModdingTools.Tasks
 
         private void SetOptionalProperties(BsipaManifest manifest)
         {
-            manifest.Files = Files?.Where(f => !string.IsNullOrWhiteSpace(f)).ToArray();
+            manifest.Files = ParseUtil.ParseStringCollection(Files, nameof(Files));
             manifest.DependsOn = ParseUtil.ParseModVersionRangeCollection(DependsOn, "DependsOn");
             manifest.ConflictsWith = ParseUtil.ParseModVersionRangeCollection(ConflictsWith, "ConflictsWith");
-            manifest.LoadBefore = LoadBefore?.Where(f => !string.IsNullOrWhiteSpace(f)).ToArray();
-            manifest.LoadAfter = LoadAfter?.Where(f => !string.IsNullOrWhiteSpace(f)).ToArray();
+            manifest.LoadBefore = ParseUtil.ParseStringCollection(LoadBefore, nameof(LoadBefore));
+            manifest.LoadAfter = ParseUtil.ParseStringCollection(LoadAfter, nameof(LoadAfter));
             if (!string.IsNullOrWhiteSpace(Icon))
                 manifest.Icon = Icon;
             manifest.ProjectHome = ProjectHome;
             manifest.ProjectSource = ProjectSource;
             manifest.Donate = Donate;
             if (!string.IsNullOrWhiteSpace(Features))
-                manifest.Features = ParseJsonObject(Features, nameof(Features));
+                manifest.Features = ParseUtil.ParseJsonObject(Features, nameof(Features));
             if (!string.IsNullOrWhiteSpace(Misc))
-                manifest.Misc = ParseJsonObject(Misc, nameof(Misc));
+                manifest.Misc = ParseUtil.ParseJsonObject(Misc, nameof(Misc));
             if (!string.IsNullOrWhiteSpace(PluginHint))
                 manifest.PluginHint = PluginHint;
             manifest.GeneratedBy = $"BSMT.Tasks/{Assembly.GetExecutingAssembly().GetName().Version.ToString()}";
         }
 
-        private static JsonObject ParseJsonObject(string json, string propertyName)
-        {
-            return JsonNode.Parse(json) as JsonObject
-                ?? throw new JsonException($"The '{propertyName}' input must be a JSON object.");
-        }
     }
 }

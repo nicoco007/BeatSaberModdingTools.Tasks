@@ -26,8 +26,8 @@ namespace BSMTTasks_UnitTests
             task.Icon = "icon.png";
             task.DependsOn = [new MockTaskItem("BSIPA", "^4.3.0")];
             task.ConflictsWith = [new MockTaskItem("OtherMod", "=1.0.0")];
-            task.Files = ["mod.dll", " ", "Libs/library.dll"];
-            task.LoadBefore = ["FirstMod", " "];
+            task.Files = ["mod.dll", "Libs/library.dll"];
+            task.LoadBefore = ["FirstMod"];
             task.LoadAfter = ["LastMod"];
             task.ProjectHome = "https://example.com/home";
             task.ProjectSource = "https://example.com/source";
@@ -65,16 +65,25 @@ namespace BSMTTasks_UnitTests
         }
 
         [TestMethod]
-        public void ParseModVersionRangeCollectionParsesValidItemsAndIgnoresNulls()
+        public void ParseModVersionRangeCollectionParsesValidItems()
         {
             Dictionary<string, string> dependencies = ParseUtil.ParseModVersionRangeCollection(
-                [null, new MockTaskItem("BSIPA", "^4.3.0")], "DependsOn");
+                [new MockTaskItem("BSIPA", "^4.3.0")], "DependsOn");
 
             Assert.AreEqual(1, dependencies.Count);
             Assert.AreEqual("^4.3.0", dependencies["BSIPA"]);
             Assert.IsNull(ParseUtil.ParseModVersionRangeCollection(null, "DependsOn"));
             Assert.IsNull(ParseUtil.ParseModVersionRangeCollection([], "DependsOn"));
-            Assert.IsNull(ParseUtil.ParseModVersionRangeCollection([null], "DependsOn"));
+        }
+
+        [TestMethod]
+        public void ParseModVersionRangeCollectionRejectsNullItems()
+        {
+            ManifestValidationException exception = Assert.ThrowsExactly<ManifestValidationException>(() =>
+                ParseUtil.ParseModVersionRangeCollection([null], "DependsOn"));
+
+            StringAssert.Contains(exception.Message, "DependsOn");
+            StringAssert.Contains(exception.Message, "null");
         }
 
         [TestMethod]
@@ -129,6 +138,30 @@ namespace BSMTTasks_UnitTests
             var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
             Assert.IsNotNull(exception);
             StringAssert.Contains(exception.Message, "BSIPA metadata schema");
+            Assert.IsFalse(File.Exists(targetPath));
+        }
+
+        [DataTestMethod]
+        [DataRow("Files")]
+        [DataRow("LoadBefore")]
+        [DataRow("LoadAfter")]
+        public void StringCollectionsRejectNullOrEmptyEntries(string property)
+        {
+            string targetPath = Path.Combine(OutputPath, nameof(StringCollectionsRejectNullOrEmptyEntries) + ".json");
+            var logger = new MockTaskLogger(nameof(GenerateManifest));
+            var task = CreateValidTask(targetPath);
+            task.Logger = logger;
+            if (property == "Files")
+                task.Files = ["mod.dll", " "];
+            else if (property == "LoadBefore")
+                task.LoadBefore = [null];
+            else
+                task.LoadAfter = [""];
+
+            Assert.IsFalse(task.Execute());
+            var exception = logger.LogEntries.Single().Exception as ManifestValidationException;
+            Assert.IsNotNull(exception);
+            StringAssert.Contains(exception.Message, property);
             Assert.IsFalse(File.Exists(targetPath));
         }
 
