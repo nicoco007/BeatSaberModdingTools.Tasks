@@ -2,7 +2,7 @@
     <PropertyGroup>
         <PackageId>nicoco007.BeatSaberModdingTools.Tasks</PackageId>
         <Title>BeatSaberModdingTools.Tasks</Title>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <Authors>Zingabopp</Authors>
         <Company>Zingabopp</Company>
         <Description>A set of MSBuild Tasks created for Beat Saber Modding Tools.</Description>
