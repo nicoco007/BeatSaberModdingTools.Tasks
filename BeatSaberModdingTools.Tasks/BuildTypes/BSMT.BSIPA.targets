@@ -45,7 +45,7 @@
                           TargetPath="$(ManifestPath)" />
 
         <ItemGroup Condition="'$(BeatSaberOutputType)' == 'Plugin'">
-            <EmbeddedResource Include="$(IntermediateOutputPath)manifest.json" LogicalName="$(AssemblyName).manifest.json" />
+            <EmbeddedResource Include="$(IntermediateOutputPath)manifest.json" LogicalName="$(RootNamespace).manifest.json" />
         </ItemGroup>
     </Target>
 
