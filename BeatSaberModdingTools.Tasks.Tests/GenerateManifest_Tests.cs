@@ -14,7 +14,6 @@ namespace BSMTTasks_UnitTests
     public class GenerateManifest_Tests
     {
         public static readonly string OutputPath = Path.Combine("Output", "GenerateManifests");
-        public static readonly string Data = Path.Combine("Manifests");
 
         [TestMethod]
         public void Valid_FullyGenerated_DependsOnArray()
@@ -90,88 +89,6 @@ namespace BSMTTasks_UnitTests
             Assert.AreEqual(task.ProjectHome, manifest.ProjectHome);
             Assert.AreEqual(task.ProjectSource, manifest.ProjectSource);
             Assert.AreEqual(task.PluginHint, manifest.PluginHint);
-        }
-
-        [TestMethod]
-        public void Valid_WithBaseManifest_DependsOnSingle()
-        {
-            Directory.CreateDirectory(OutputPath);
-            string basePath = Path.Combine(Data, "manifest.json");
-            BsipaManifest baseManifest = BsipaManifest.FromJson(File.ReadAllText(basePath));
-            Assert.IsFalse(string.IsNullOrWhiteSpace(baseManifest.GameVersion));
-            Assert.IsTrue(File.Exists(basePath));
-            int baseDepends = 2;
-            int baseConflicts = 0;
-            string targetPath = Path.Combine(OutputPath, nameof(Valid_WithBaseManifest_DependsOnSingle) + ".json");            
-            var task = new GenerateManifest()
-            {
-                Id = "TestPlugin",
-                Name = "Test Plugin",
-                Author = "Zingabopp",
-                Version = "1.0.0",
-                //GameVersion = "1.14.0",
-                Description = "Description of a test plugin.",
-                DependsOn =
-                    MockTaskItem.FromDictString("DependsOn", "BSIPA|^4.3.0", "TestDepend1|^2.0.1", "TestDepend2|^1.0.0"),
-                ConflictsWith =
-                    MockTaskItem.FromDictString("ConflictsWith", "TestConflict1|^2.0.1", "TestConflict2|^1.0.0"),
-                BaseManifestPath = basePath,
-                TargetPath = targetPath
-            };
-            Assert.IsTrue(task.Execute());
-            BsipaManifest manifest = BsipaManifest.FromJson(File.ReadAllText(targetPath));
-           
-            TestManifest(task, manifest, baseDepends, baseConflicts);
-        }
-
-        [TestMethod]
-        public void AllBase_NoOverwrite()
-        {
-            Directory.CreateDirectory(OutputPath);
-            string basePath = Path.Combine(Data, "Original-all.json");
-            string targetPath = Path.Combine(OutputPath, nameof(AllBase_NoOverwrite) + ".json");
-            Console.WriteLine($"Writing output to '{Path.GetFullPath(targetPath)}'");
-            var task = new GenerateManifest()
-            {
-                BaseManifestPath = basePath,
-                TargetPath = targetPath
-            };
-            Assert.IsTrue(task.Execute());
-        }
-        [TestMethod]
-        public void MergeAllTest()
-        {
-            Directory.CreateDirectory(OutputPath);
-            string basePath = Path.Combine(Data, "overwrite.json");
-            string targetPath = Path.Combine(OutputPath, nameof(MergeAllTest) + ".json");
-            Console.WriteLine($"Writing output to '{Path.GetFullPath(targetPath)}'");
-            var task = new GenerateManifest()
-            {
-                Id = "New-ID",
-                Name = "New-Name",
-                Author = "New-Author",
-                Version = "1.0.0-New",
-                GameVersion = "1.14.0-New",
-                Description = "New-Description",
-                Files = new string[] { "Libs/New-File1.dll", "Libs/New-File2.dll" },
-                DependsOn =
-                    MockTaskItem.FromDictString("DependsOn", "BSIPA|^NewVersion", "New-Depend|^2.0.1", "TestDepend2|^1.0.0"),
-                ConflictsWith =
-                    MockTaskItem.FromDictString("ConflictsWith", "BeatSaberPlus|^NewVersion", "New-Conflict|^1.0.0"),
-
-                LoadBefore = new string[] { "Libs/New-LoadBefore1.dll", "Libs/New-LoadBefore2.dll" },
-                LoadAfter = new string[] { "Libs/New-LoadAfter1.dll", "Libs/New-LoadAfter2.dll" },
-                Icon = "New-Icon.png",
-                Donate = "http://New-donate.com",
-                ProjectHome = "http://New-project.home",
-                ProjectSource = "http://New-project.source",
-                Features = "{ \"New-Feature\" : { \"name\" : \"New-feature-name\" } }",
-                Misc = "{ \"Other-Misc\" : { \"name\" : \"New-Misc-name\" } }",
-                PluginHint = "Namespace.Plugin.Type",
-                BaseManifestPath = basePath,
-                TargetPath = targetPath
-            };
-            Assert.IsTrue(task.Execute());
         }
 
         [TestMethod]

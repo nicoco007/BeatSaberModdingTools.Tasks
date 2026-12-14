@@ -19,7 +19,6 @@ namespace BeatSaberModdingTools.Tasks
         public ITaskLogger Logger;
 
         #region Inputs
-        #region Required If Not in BaseManifest
         /// <summary>
         /// The mod's ID.
         /// </summary>
@@ -45,7 +44,6 @@ namespace BeatSaberModdingTools.Tasks
         /// The mod's description.
         /// </summary>
         public string Description { get; set; }
-        #endregion
 
         /// <summary>
         /// Path to the mod's icon.
@@ -95,10 +93,6 @@ namespace BeatSaberModdingTools.Tasks
         /// A hint for the loader for where to find the plugin type
         /// </summary>
         public string PluginHint { get; set; }
-        /// <summary>
-        /// Path to an existing manifest file.
-        /// </summary>
-        public string BaseManifestPath { get; set; }
         /// <summary>
         /// Target path to write the manifest file (including file name).
         /// </summary>
@@ -178,27 +172,7 @@ namespace BeatSaberModdingTools.Tasks
 
         private BsipaManifest MakeManifest()
         {
-            BsipaManifest manifest;
-            if (!string.IsNullOrWhiteSpace(BaseManifestPath))
-            {
-                string manifestPath = Path.GetFullPath(BaseManifestPath);
-                if (File.Exists(manifestPath))
-                {
-                    try
-                    {
-                        manifest = BsipaManifest.FromJson(File.ReadAllText(manifestPath));
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new IOException($"Failed to read JSON at '${manifestPath}': {ex.Message}");
-                    }
-                }
-                else
-                    throw new ArgumentException($"A BaseManifestFile '${manifestPath}' does not exist."
-                                                , nameof(BaseManifestPath));
-            }
-            else
-                manifest = new BsipaManifest();
+            BsipaManifest manifest = new BsipaManifest();
             if (string.IsNullOrWhiteSpace(TargetPath))
                 TargetPath = "manifest.json";
             SetRequiredProperties(manifest);

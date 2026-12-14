@@ -87,23 +87,6 @@ namespace BeatSaberModdingTools.Tasks.Utilities
     }
 
     /// <summary>
-    /// Exception thrown when matching versions.
-    /// </summary>
-    public class VersionMatchException : ArgumentException
-    {
-        /// <inheritdoc/>
-        public VersionMatchException(string message) : base(message)
-        {
-        }
-
-        /// <inheritdoc/>
-        public VersionMatchException(string message, Exception innerException) : base(message, innerException)
-        {
-        }
-    }
-
-
-    /// <summary>
     /// Extensions for <see cref="ParsingException"/>.
     /// </summary>
     public static class ParsingExceptionExtensions
@@ -159,17 +142,4 @@ namespace BeatSaberModdingTools.Tasks.Utilities
         }
     }
 
-    /// <summary>
-    /// Thrown when BsipaManifest validation fails due to BSIPA not being listed as a dependency.
-    /// </summary>
-    public class BsipaDependsOnException : ManifestValidationException
-    {
-        /// <summary>
-        /// Creates a new <see cref="BsipaDependsOnException"/>.
-        /// </summary>
-        public BsipaDependsOnException()
-            : base("BSIPA must be listed in DependsOn. If BSIPA is not required, set the RequiresBsipa Task parameter to false.")
-        {
-        }
-    }
 }

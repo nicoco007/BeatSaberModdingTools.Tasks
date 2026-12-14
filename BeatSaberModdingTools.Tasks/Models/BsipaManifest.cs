@@ -14,7 +14,6 @@ namespace BeatSaberModdingTools.Tasks.Models
         /// Throws an exception if the <see cref="BsipaManifest"/> is not valid.
         /// </summary>
         /// <exception cref="ManifestValidationException"/>
-        /// <exception cref="BsipaDependsOnException"/>
         public void Validate()
         {
             var nullProps = json.Linq.Where(n =>
