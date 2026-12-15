@@ -13,12 +13,9 @@
 
         <!-- Keep the version without metadata around -->
         <BaseVersion>$(Version)</BaseVersion>
-        
+
         <!-- Set SemVer build metadata -->
-        <BuildMetadata Condition="'$(GITHUB_SHA)' == ''">dev</BuildMetadata>
-        <BuildMetadata Condition="'$(GITHUB_SHA)' != ''">bs.$(GameVersion)</BuildMetadata>
-        <BuildMetadata Condition="'$(GITHUB_SHA)' != '' AND '$(GITHUB_REF_TYPE)' != 'tag'">$(BuildMetadata).git.sha.$(GITHUB_SHA)</BuildMetadata>
-        <Version Condition="$(BuildMetadata) != ''">$(Version)+$(BuildMetadata)</Version>
+        <Version>$(Version)+@(BuildMetadata->'%(Identity)', '.')</Version>
 
         <ArtifactName Condition="'$(ArtifactName)' == ''">$(ProjectName)-v$(Version)</ArtifactName>
         <ArtifactDir Condition="'$(ArtifactDir)' == ''">$(TargetDir)Artifact\</ArtifactDir>

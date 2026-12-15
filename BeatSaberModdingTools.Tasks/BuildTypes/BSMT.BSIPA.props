@@ -40,4 +40,10 @@
   <ItemGroup>
     <None Include="$(ProjectName).csproj.user" />
   </ItemGroup>
+    
+  <ItemGroup>
+    <BuildMetadata Condition="'$(GITHUB_SHA)' == ''" Include="dev" />
+    <BuildMetadata Condition="'$(GITHUB_SHA)' != ''" Include="bs.$(GameVersion)" />
+    <BuildMetadata Condition="'$(GITHUB_SHA)' != '' AND '$(GITHUB_REF_TYPE)' != 'tag'" Include="git.sha.$(GITHUB_SHA)" />
+  </ItemGroup>
 </Project>
