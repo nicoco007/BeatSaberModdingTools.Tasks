@@ -14,12 +14,15 @@
         <!-- Keep the version without metadata around -->
         <BaseVersion>$(Version)</BaseVersion>
 
-        <!-- Set SemVer build metadata -->
-        <Version>$(Version)+@(BuildMetadata->'%(Identity)', '.')</Version>
-
-        <ArtifactName Condition="'$(ArtifactName)' == ''">$(ProjectName)-v$(Version)</ArtifactName>
         <ArtifactDir Condition="'$(ArtifactDir)' == ''">$(TargetDir)Artifact\</ArtifactDir>
     </PropertyGroup>
+
+    <Target Name="ApplyBuildMetadata" BeforeTargets="BeforeBuild">
+        <PropertyGroup>
+            <Version Condition="'@(BuildMetadata)' != ''">$(BaseVersion)+@(BuildMetadata->'%(Identity)', '.')</Version>
+            <ArtifactName Condition="'$(ArtifactName)' == ''">$(ProjectName)-v$(Version)</ArtifactName>
+        </PropertyGroup>
+    </Target>
 
     <!-- If we're building for a tag in CI, make sure it matches the version defined here -->
     <Target Name="ValidateTag" BeforeTargets="BeforeBuild">
@@ -33,7 +36,7 @@
         </PropertyGroup>
     </Target>
 
-    <Target Name="GenerateManifest" BeforeTargets="BeforeBuild" Condition="'$(BeatSaberOutputType)' != 'None'">
+    <Target Name="GenerateManifest" BeforeTargets="BeforeBuild" DependsOnTargets="ApplyBuildMetadata" Condition="'$(BeatSaberOutputType)' != 'None'">
         <GenerateManifest ID="$(PackageId)" Name="$(Title)" Author="$(Authors)" Version="$(Version)" GameVersion="$(GameVersion)"
                           Description="$(Description)" Icon="$(PluginIcon)" DependsOn="@(DependsOn)" ConflictsWith="@(ConflictsWith)"
                           Files="@(RequiredFile)" LoadBefore="@(LoadBefore)" LoadAfter="@(LoadAfter)"
@@ -78,7 +81,7 @@
     </Target>
 
     <!-- Set GitHub Actions output variables -->
-    <Target Name="SetGitHubActionsOutput" AfterTargets="CopyToArtifact" Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <Target Name="SetGitHubActionsOutput" AfterTargets="CopyToArtifact" DependsOnTargets="ApplyBuildMetadata" Condition="'$(GITHUB_ACTIONS)' == 'true'">
         <ItemGroup>
             <GitHubActionsOutput Include="artifact-name" Value="$(ArtifactName)" />
             <GitHubActionsOutput Include="artifact-path" Value="$(ArtifactDir)" />
