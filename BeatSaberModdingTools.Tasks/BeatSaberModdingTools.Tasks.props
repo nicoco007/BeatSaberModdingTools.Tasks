@@ -10,8 +10,6 @@
 
     <PropertyGroup>
         <BSMTTaskFolder>netstandard2.0</BSMTTaskFolder>
-        <IsNetCoreApp Condition="$(MSBuildRuntimeType) == 'Core'">true</IsNetCoreApp>
-        <IsNetCoreApp Condition="$(MSBuildRuntimeType) != 'Core'">false</IsNetCoreApp>
         <BSMTTaskAssembly>$(MSBuildThisFileDirectory)..\tasks\$(BSMTTaskFolder)\BeatSaberModdingTools.Tasks.dll</BSMTTaskAssembly>
     </PropertyGroup>
 
