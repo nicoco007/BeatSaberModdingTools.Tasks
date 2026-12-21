@@ -11,7 +11,6 @@ jobs:
     - name: Install dependencies
       run: dotnet restore
     - name: Build
-      id: build
       run: dotnet build --configuration Release --no-restore
     - name: Test
       run: dotnet test --no-restore --verbosity normal --logger GitHubActions
@@ -20,7 +19,7 @@ jobs:
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
-        name: ${{ steps.build.outputs.filename }}
+        name: BeatSaberModdingTools.Tasks
         path: ./artifacts
     - name: Push NuGet package
       if: github.ref_type == 'tag'
