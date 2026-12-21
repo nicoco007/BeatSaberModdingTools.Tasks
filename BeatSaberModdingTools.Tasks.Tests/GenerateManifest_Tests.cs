@@ -4,12 +4,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-using BeatSaberModdingTools.Tasks;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace BSMTTasks_UnitTests
+namespace BeatSaberModdingTools.Tasks.Tests
 {
     [TestClass]
     public class GenerateManifest_Tests
