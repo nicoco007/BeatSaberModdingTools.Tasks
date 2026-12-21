@@ -11,6 +11,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BeatSaberModdingTools.Tasks.Tests
 {
     [TestClass]
+    [DoNotParallelize] // Changes the current directory
     public class GenerateManifest_Tests
     {
         public static readonly string OutputPath = Path.Combine("Output", "GenerateManifests");

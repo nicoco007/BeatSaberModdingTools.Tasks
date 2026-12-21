@@ -17,6 +17,13 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Used by the end-to-end tests -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <AssemblyMetadata Include="PackageDirectory" Value="$(MSBuildThisFileDirectory)..\BeatSaberModdingTools.Tasks\bin\$(Configuration)" />
+    <AssemblyMetadata Include="ReferenceAssembliesDirectory" Value="$(PkgMicrosoft_NETFramework_ReferenceAssemblies_net472)\build\.NETFramework\v4.7.2" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\BeatSaberModdingTools.Tasks\BeatSaberModdingTools.Tasks.csproj" />
   </ItemGroup>
