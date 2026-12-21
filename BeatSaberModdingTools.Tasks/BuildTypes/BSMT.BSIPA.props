@@ -43,7 +43,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="$(ProjectName).csproj.user" />
+    <None Include="$(ProjectName).csproj.user" Condition="Exists('$(ProjectName).csproj.user')" />
   </ItemGroup>
     
   <ItemGroup>
