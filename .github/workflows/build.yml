@@ -24,4 +24,4 @@ jobs:
     - name: Push NuGet package
       if: github.ref_type == 'tag'
       run: |
-        dotnet nuget push ./artifacts/*.nupkg --source ${{ secrets.NUGET_SOURCE }} --api-key ${{ secrets.NUGET_KEY }}
+        dotnet nuget push ".\artifacts\*.nupkg" --source ${{ secrets.NUGET_SOURCE }} --api-key ${{ secrets.NUGET_KEY }}
