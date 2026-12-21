@@ -1,4 +1,7 @@
 # BeatSaberModdingTools.Tasks
+[![GitHub License](https://img.shields.io/github/license/nicoco007/BeatSaberModdingTools.Tasks?style=flat-square)](https://github.com/nicoco007/BeatSaberModdingTools.Tasks/blob/main/LICENSE)
+[![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/nicoco007/BeatSaberModdingTools.Tasks/build.yml?branch=main&style=flat-square)](https://github.com/nicoco007/BeatSaberModdingTools.Tasks/actions/workflows/build.yml)
+[![NuGet Version](https://img.shields.io/github/v/tag/nicoco007/BeatSaberModdingTools.Tasks?sort=semver&label=nicoco007.BeatSaberModdingTools.Tasks&logo=GitHub&style=flat-square)](https://github.com/nicoco007/BeatSaberModdingTools.Tasks/pkgs/nuget/nicoco007.BeatSaberModdingTools.Tasks)
 
 A set of MSBuild tasks for Beat Saber mods.
 
