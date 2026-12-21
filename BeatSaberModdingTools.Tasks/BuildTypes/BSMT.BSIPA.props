@@ -20,8 +20,9 @@
     <MarkPackageReferencesAsExternallyResolved>False</MarkPackageReferencesAsExternallyResolved>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(CI)' != ''">
-    <PathMap>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)=$(MSBuildProjectName)</PathMap>
+  <PropertyGroup Condition="'$(CI)' != '' AND '$(PathMap)' == ''">
+    <PathMap>$(MSBuildProjectDirectory)=$(MSBuildProjectName)</PathMap>
+    <PathMap Condition="'$(NuGetPackageRoot)' != ''">$(PathMap),$(NuGetPackageRoot)=NuGet</PathMap>
   </PropertyGroup>
 
   <ItemGroup>
