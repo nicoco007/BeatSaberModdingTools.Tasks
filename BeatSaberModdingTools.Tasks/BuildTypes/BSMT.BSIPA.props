@@ -2,25 +2,25 @@
 <Project>
   <!-- Defaults that can be overridden, e.g. in Directory.Build.props -->
   <PropertyGroup>
-    <AppendTargetFrameworkToOutputPath Condition="'$(AppendTargetFrameworkToOutputPath)' == ''">False</AppendTargetFrameworkToOutputPath>
-    <AppendPlatformToOutputPath Condition="'$(AppendPlatformToOutputPath)' == ''">False</AppendPlatformToOutputPath>
+    <AppendTargetFrameworkToOutputPath Condition="'$(AppendTargetFrameworkToOutputPath)' == ''">false</AppendTargetFrameworkToOutputPath>
+    <AppendPlatformToOutputPath Condition="'$(AppendPlatformToOutputPath)' == ''">false</AppendPlatformToOutputPath>
     <BeatSaberOutputType Condition="'$(BeatSaberOutputType)' == ''">Plugin</BeatSaberOutputType>
-    <DebugSymbols Condition="'$(DebugSymbols)' == ''">True</DebugSymbols>
+    <DebugSymbols Condition="'$(DebugSymbols)' == ''">true</DebugSymbols>
     <DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
     <GitTagFormat Condition="'$(GitTagFormat)' == ''">v{0}</GitTagFormat>
-    <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">True</GenerateDocumentationFile>
+    <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <!-- Required for references and versioning to work properly -->
   <PropertyGroup>
-    <DisableImplicitFrameworkReferences>True</DisableImplicitFrameworkReferences>
-    <ImplicitlyExpandDesignTimeFacades>False</ImplicitlyExpandDesignTimeFacades>
-    <ImplicitlyExpandNETStandardFacades>False</ImplicitlyExpandNETStandardFacades>
-    <IncludeSourceRevisionInInformationalVersion>False</IncludeSourceRevisionInInformationalVersion>
-    <MarkPackageReferencesAsExternallyResolved>False</MarkPackageReferencesAsExternallyResolved>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <ImplicitlyExpandDesignTimeFacades>false</ImplicitlyExpandDesignTimeFacades>
+    <ImplicitlyExpandNETStandardFacades>false</ImplicitlyExpandNETStandardFacades>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(CI)' != '' AND '$(PathMap)' == ''">
+  <PropertyGroup Condition="'$(CI)' == 'true' AND '$(PathMap)' == ''">
     <PathMap>$(MSBuildProjectDirectory)=$(MSBuildProjectName)</PathMap>
     <PathMap Condition="'$(NuGetPackageRoot)' != ''">$(PathMap),$(NuGetPackageRoot)=NuGet</PathMap>
   </PropertyGroup>
