@@ -1,15 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project>
+  <!-- Defaults that can be overridden, e.g. in Directory.Build.props -->
   <PropertyGroup>
-    <AppendTargetFrameworkToOutputPath>False</AppendTargetFrameworkToOutputPath>
-    <AppendPlatformToOutputPath>False</AppendPlatformToOutputPath>
-    <BeatSaberOutputType>Plugin</BeatSaberOutputType>
-    <CopyDocumentationFileToArtifact>True</CopyDocumentationFileToArtifact>
-    <DebugSymbols>True</DebugSymbols>
-    <DebugType>portable</DebugType>
+    <AppendTargetFrameworkToOutputPath Condition="'$(AppendTargetFrameworkToOutputPath)' == ''">False</AppendTargetFrameworkToOutputPath>
+    <AppendPlatformToOutputPath Condition="'$(AppendPlatformToOutputPath)' == ''">False</AppendPlatformToOutputPath>
+    <BeatSaberOutputType Condition="'$(BeatSaberOutputType)' == ''">Plugin</BeatSaberOutputType>
+    <DebugSymbols Condition="'$(DebugSymbols)' == ''">True</DebugSymbols>
+    <DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
+    <GitTagFormat Condition="'$(GitTagFormat)' == ''">v{0}</GitTagFormat>
+    <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">True</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Required for references and versioning to work properly -->
+  <PropertyGroup>
     <DisableImplicitFrameworkReferences>True</DisableImplicitFrameworkReferences>
-    <GitTagFormat>v{0}</GitTagFormat>
-    <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <ImplicitlyExpandDesignTimeFacades>False</ImplicitlyExpandDesignTimeFacades>
     <ImplicitlyExpandNETStandardFacades>False</ImplicitlyExpandNETStandardFacades>
     <IncludeSourceRevisionInInformationalVersion>False</IncludeSourceRevisionInInformationalVersion>
