@@ -17,6 +17,11 @@
         <ArtifactDir Condition="'$(ArtifactDir)' == ''">$(TargetDir)Artifact\</ArtifactDir>
     </PropertyGroup>
 
+    <!-- Must stay above the other targets that run before BeforeBuild so invalid values are reported first -->
+    <Target Name="ValidateBeatSaberOutputType" BeforeTargets="BeforeBuild">
+        <Error Condition="'$(BeatSaberOutputType)' != 'Plugin' AND '$(BeatSaberOutputType)' != 'Library' AND '$(BeatSaberOutputType)' != 'None'" Text="Invalid BeatSaberOutputType '$(BeatSaberOutputType)'. Valid values are 'Plugin', 'Library', and 'None'." />
+    </Target>
+
     <Target Name="ApplyBuildMetadata" BeforeTargets="BeforeBuild">
         <PropertyGroup>
             <Version Condition="'@(BuildMetadata)' != ''">$(BaseVersion)+@(BuildMetadata->'%(Identity)', '.')</Version>

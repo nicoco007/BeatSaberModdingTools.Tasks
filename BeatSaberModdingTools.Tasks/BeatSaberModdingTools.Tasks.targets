@@ -4,6 +4,9 @@
     <Target Name="BSMT_BeforeBuild" BeforeTargets="Build" />
     <Target Name="BSMT_AfterBuild" AfterTargets="Build" />
 
+    <Target Name="ValidateBSMTProjectType" BeforeTargets="BeforeBuild">
+        <Error Condition="'$(BSMTProjectType)' != 'BSIPA'" Text="Invalid BSMTProjectType '$(BSMTProjectType)'. The only valid value is 'BSIPA'." />
+    </Target>
+
     <Import Project="$(MSBuildThisFileDirectory)BuildTypes\BSMT.BSIPA.targets" Condition="'$(BSMTProjectType)' == 'BSIPA'"/>
-    <Import Project="$(MSBuildThisFileDirectory)BuildTypes\BSMT.Test.targets" Condition="'$(BSMTProjectType)' == 'Test'"/>
 </Project>
